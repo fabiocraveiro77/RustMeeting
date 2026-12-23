@@ -1,0 +1,60 @@
+[package]
+name = "vox-scribe"
+version = "0.1.0"
+edition = "2021"
+description = "Cross-platform real-time meeting transcriber, speaker diarizer, and action-item extractor"
+license = "MIT"
+
+[dependencies]
+# GUI
+eframe = "0.29"
+egui = "0.29"
+rfd = "0.15"
+
+# Async & Concurrency
+tokio = { version = "1", features = ["full"] }
+crossbeam-channel = "0.5"
+parking_lot = "0.12"
+futures-util = "0.3"
+
+# Audio Capture, Decoding & Resampling
+cpal = "0.15"
+rubato = "0.16"
+symphonia = { version = "0.5", features = ["mp3", "wav", "pcm", "flac", "ogg", "vorbis", "aac", "isomp4"] }
+
+# Machine Learning (ONNX Runtime + Whisper)
+ort = { version = "=2.0.0-rc.15", features = ["ndarray"] }
+whisper-rs = "0.16"
+ndarray = "0.17"
+rustfft = "6"
+
+# HTTP Client & Serialization
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Utilities & Logging
+anyhow = "1"
+thiserror = "2"
+chrono = { version = "0.4", features = ["serde"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# macOS native system audio capture via ScreenCaptureKit (pure Rust objc2 bindings, macOS 13+)
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSArray", "NSError", "NSString"] }
+objc2-screen-capture-kit = { version = "0.3", features = ["SCShareableContent", "SCStream", "block2", "dispatch2"] }
+objc2-core-media = { version = "0.3", features = ["CMSampleBuffer", "CMBlockBuffer", "CMFormatDescription", "CMTime"] }
+objc2-core-audio-types = "0.3"
+objc2-core-foundation = "0.3"
+block2 = "0.6"
+dispatch2 = "0.3"
+
+# Windows WASAPI COM/Audio helpers (cpal handles WASAPI loopback natively)
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.58", features = ["Win32_System_Com"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
